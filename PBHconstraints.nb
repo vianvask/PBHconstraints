@@ -5,19 +5,26 @@
 
 (* CreatedBy='Mathematica 10.4' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       158,          7]
-NotebookDataLength[  11048749,     223659]
-NotebookOptionsPosition[  11041899,     223540]
-NotebookOutlinePosition[  11042376,     223558]
-CellTagsIndexPosition[  11042333,     223555]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
+Cell[CellGroupData[{
+Cell["PBHconstraints", "Title"],
+Cell["Constraints on primordial black holes for monochromatic and extended mass functions", "Subtitle"],
+Cell[TextData[{"Companion notebook to B. Carr, A. J. Iovino, G. Perna, V. Vaskonen and H. Veerm\[ADoubleDot]e, ", StyleBox["Primordial black holes: constraints, potential evidence and prospects", FontSlant->"Italic"], ", ", ButtonBox["arXiv:2601.06024", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2601.06024"], None}, ButtonNote->"https://arxiv.org/abs/2601.06024"], ". The notebook and the digitized tables that it reads are distributed in the GitHub repository ", ButtonBox["vianvask/PBHconstraints", BaseStyle->"Hyperlink", ButtonData->{URL["https://github.com/vianvask/PBHconstraints"], None}, ButtonNote->"https://github.com/vianvask/PBHconstraints"], "."}], "Text"],
+Cell[CellGroupData[{
+Cell["About this notebook", "Section"],
+Cell[TextData[{"This notebook collects digitized upper limits on the abundance of primordial black holes (PBHs) across the full mass range and uses them to derive the corresponding limits for PBH populations with an extended mass function. It contains the code that produces Figs. 4, 5 and 6 of the review, namely the compilation of constraints for a monochromatic mass function, the constraints for critical-collapse, log-normal and cut power-law mass functions as a function of a single mass scale, and the maximal fraction of dark matter in PBHs allowed for log-normal and cut power-law mass functions as a function of two parameters. The constraints on extended mass functions are obtained with the method of B. Carr, M. Raidal, T. Tenkanen, V. Vaskonen and H. Veerm\[ADoubleDot]e, Phys. Rev. D 96, 023514 (2017), ", ButtonBox["arXiv:1705.05567", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1705.05567"], None}, ButtonNote->"https://arxiv.org/abs/1705.05567"], ", which is summarised in Section VI of the review."}], "Text"],
+Cell[TextData[{"PBH masses are expressed in solar masses throughout, and both masses and abundances are handled through their base-10 logarithms. The PBH population is described by the mass function ", Cell[BoxData[FormBox[RowBox[{"\[Psi]", "(", "M", ")", "=", FractionBox["1", SubscriptBox["\[CapitalOmega]", "DM"]], FractionBox[RowBox[{"\[DifferentialD]", SubscriptBox["\[CapitalOmega]", "PBH"]}], RowBox[{"\[DifferentialD]", " ", "ln", " ", "M"}]]}], TraditionalForm]], FormatType->TraditionalForm], ", Eq. (1) of the review, whose integral over ", Cell[BoxData[FormBox[RowBox[{"ln", " ", "M"}], TraditionalForm]], FormatType->TraditionalForm], " gives the fraction of dark matter in PBHs, ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "=", "\[Integral]", "\[DifferentialD]", " ", "ln", " ", "M", " ", "\[Psi]", "(", "M", ")"}], TraditionalForm]], FormatType->TraditionalForm], ". In the second part of the notebook the mass function is always normalised to unity, so that it encodes only the shape of the mass distribution, and the overall abundance is reinstated at the end, when each constraint is turned into an upper bound on ", Cell[BoxData[FormBox[SubscriptBox["f", "PBH"], TraditionalForm]], FormatType->TraditionalForm], "."}], "Text"],
+Cell[TextData[{"Besides this introduction, the notebook is organised in three sections. The section ", StyleBox["Setup", FontSlant->"Italic"], " defines some plotting utilities and sets the working directory. The section ", StyleBox["Constraints for monochromatic PBH mass functions", FontSlant->"Italic"], " imports the published bounds ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "max"], "(", "M", ")"}], TraditionalForm]], FormatType->TraditionalForm], ", which are the upper limits on ", Cell[BoxData[FormBox[SubscriptBox["f", "PBH"], TraditionalForm]], FormatType->TraditionalForm], " when all PBHs have the same mass ", Cell[BoxData[FormBox["M", TraditionalForm]], FormatType->TraditionalForm], ", turns them into interpolating functions and plots them together, as in Fig. 4 of the review. The section ", StyleBox["Constraints for extended mass functions", FontSlant->"Italic"], " converts these bounds into constraints on extended mass functions through the integral condition of Eq. (28) of the review and applies it to the critical-collapse, log-normal and cut power-law mass functions, as in Figs. 5 and 6."}], "Text"],
+Cell[TextData[{"To evaluate the notebook, save it in the same folder as the .dat files of the repository, because the working directory is set to the folder of the notebook and the data are imported with relative paths. The scans over the parameters of the mass functions use ", StyleBox["ParallelMap", FontFamily->"Courier"], " and are therefore distributed over the parallel subkernels, and each of them returns its wall-clock time in minutes; the two-dimensional scans for Fig. 6 involve many more grid points than the others and take longer. The cells are meant to be evaluated in order, from top to bottom, since the symbol ", StyleBox["\[Psi]", FontFamily->"Courier"], " receives a new definition in each subsection and the results of each scan are stored in variables (", StyleBox["clist", FontFamily->"Courier"], ", ", StyleBox["clist1", FontFamily->"Courier"], " and ", StyleBox["clist2", FontFamily->"Courier"], ") that are read by the plotting cell that follows it. The notebook is saved with its outputs, so the figures can be inspected without evaluating it."}], "Text"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell["Setup", "Section"],
+Cell[TextData[{"The first input cell defines graphics utilities only and does not involve any physics. It sets common default options, namely a Times font of size 14, a black frame with black ticks and labels, and no axes, for all the built-in functions whose name ends in ", StyleBox["Plot", FontFamily->"Courier"], ", and it defines the following helpers."}], "Text"],
+Cell[TextData[{StyleBox["logticksx[Ml, Mnl, m, scale]", FontFamily->"Courier"], " generates frame ticks for an axis whose coordinate is the base-10 logarithm of the plotted quantity, which is how masses and abundances are represented in all plots of this notebook. It returns a pair of tick lists, the first with labels and the second without, which is the format expected by ", StyleBox["FrameTicks", FontFamily->"Courier"], " for two opposite sides of the frame. Labelled major ticks are placed every ", StyleBox["Ml", FontFamily->"Courier"], " decades and unlabelled ones every ", StyleBox["Mnl", FontFamily->"Courier"], " decades, minor ticks are placed at ", Cell[BoxData[FormBox[RowBox[{"k", "\[Times]", SuperscriptBox["10", "n"]}], TraditionalForm]], FormatType->TraditionalForm], " with ", Cell[BoxData[FormBox["k", TraditionalForm]], FormatType->TraditionalForm], " running from 1 to 9 in steps of ", StyleBox["m", FontFamily->"Courier"], ", and ", StyleBox["scale", FontFamily->"Courier"], " rescales the length of all ticks. The labels 0.1, 1 and 10 are written out, while all the others are written as powers of ten."}], "Item"],
+Cell[TextData[{StyleBox["ListDensityPlotR[list, R, opts]", FontFamily->"Courier"], " draws ", StyleBox["ListDensityPlot[list]", FontFamily->"Courier"], ", rasterizes it with a raster size of ", StyleBox["R", FontFamily->"Courier"], " pixels and places the resulting image, through ", StyleBox["Inset", FontFamily->"Courier"], ", in a framed ", StyleBox["Graphics", FontFamily->"Courier"], " object with the same plot range. The coloured map is thus stored as a single bitmap, while the frame, the ticks and the labels remain vector graphics. The options passed to ", StyleBox["ListDensityPlotR", FontFamily->"Courier"], " are split automatically between ", StyleBox["ListDensityPlot", FontFamily->"Courier"], " and the outer ", StyleBox["Graphics", FontFamily->"Courier"], ", and the additional option ", StyleBox["\"ShadingOpacity\"", FontFamily->"Courier"], " sets the opacity of the bitmap, which is 1 by default. This function is used for the density plots of Fig. 6."}], "Item"],
+Cell[TextData[{StyleBox["colorf", FontFamily->"Courier"], " is the colour function of the density plots. It blends from white, at the lower end of the colour scale, to black, at the upper end, through four intermediate colours."}], "Item"],
+Cell[TextData[{StyleBox["Msunt", FontFamily->"Courier"], " is the symbol ", Cell[BoxData[FormBox[SubscriptBox["M", "\[CircleDot]"], TraditionalForm]], FormatType->TraditionalForm], " stored as a string, which is joined to the axis labels."}], "Item"],
 Cell[BoxData[{
  RowBox[{
   RowBox[{"Quiet", "@", 
@@ -480,13 +487,15 @@ Cell[BoxData[{
    3.974428940393941*^9}},
  CellLabel->"In[1]:=",ExpressionUUID->"effc7fcf-9d85-4439-959d-43935be232de"],
 
+Cell[TextData[{"The following cell sets the working directory to the folder that contains the notebook. The notebook must therefore be saved in a local folder together with the .dat files before this cell is evaluated, so that ", StyleBox["Import", FontFamily->"Courier"], " can find the data in the next section."}], "Text"],
 Cell[BoxData[
  RowBox[{
   RowBox[{"SetDirectory", "[", 
    RowBox[{"NotebookDirectory", "[", "]"}], "]"}], ";"}]], "Input",
  CellChangeTimes->{{3.94057702995129*^9, 3.940577049162021*^9}, 
    3.968475435227401*^9, 3.971242233565351*^9},
- CellLabel->"In[31]:=",ExpressionUUID->"a0e4cc96-8ff2-4031-a768-10d09562b41d"],
+ CellLabel->"In[31]:=",ExpressionUUID->"a0e4cc96-8ff2-4031-a768-10d09562b41d"]
+}, Open  ]],
 
 Cell[CellGroupData[{
 
@@ -499,6 +508,41 @@ Cell["Constraints for monochromatic PBH mass functions", "Section",
    3.940579923363948*^9}},ExpressionUUID->"5a1303fc-60eb-4977-b11d-\
 c883f5e1789b"],
 
+Cell[TextData[{"For a monochromatic mass function, in which all PBHs have the same mass ", Cell[BoxData[FormBox["M", TraditionalForm]], FormatType->TraditionalForm], ", an observation that constrains the PBH abundance yields an upper limit ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "max"], "(", "M", ")"}], TraditionalForm]], FormatType->TraditionalForm], " on ", Cell[BoxData[FormBox[SubscriptBox["f", "PBH"], TraditionalForm]], FormatType->TraditionalForm], ", see Eq. (27) of the review. The limits are stored as two-column tables, with ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", "M", "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " in the first column and ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], SubscriptBox["f", "max"]}], TraditionalForm]], FormatType->TraditionalForm], " in the second. The exceptions are OGLEhc.dat, OGLEhint.dat and LVKhint.dat, which contain ", Cell[BoxData[FormBox[RowBox[{"M", "/", SubscriptBox["M", "\[CircleDot]"]}], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox[SubscriptBox["f", "PBH"], TraditionalForm]], FormatType->TraditionalForm], " in linear units: OGLEhc.dat is converted to base-10 logarithms in the import cell, and the two other files when they are drawn. The files OGLEhint.dat, LVKhint.dat and SNeHint.dat do not contain upper limits but the boundaries of the regions of the ", Cell[BoxData[FormBox[RowBox[{"(", "M", ",", " ", SubscriptBox["f", "PBH"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " plane that have been proposed as potential evidence for PBHs, which appear as dashed contours in Fig. 4."}], "Text"],
+Cell[TextData[{"The comment above each ", StyleBox["Import", FontFamily->"Courier"], " gives the arXiv number of the work from which the data were taken. The datasets are listed below, grouped as in Section IV of the review, with the name of the variable, the data file and, where present, the label used in Fig. 4 (in that figure only the dominant constraint in each mass range is labelled)."}], "Text"],
+Cell[TextData[{StyleBox["Evaporation", FontWeight->"Bold"], " (Section IV A of the review)"}], "Text"],
+Cell[TextData[{StyleBox["BBN", FontFamily->"Courier"], " (BBN.dat, label BBN): big-bang nucleosynthesis, B. J. Carr, K. Kohri, Y. Sendouda and J. Yokoyama, ", ButtonBox["arXiv:0912.5297", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/0912.5297"], None}, ButtonNote->"https://arxiv.org/abs/0912.5297"], "."}], "Item"],
+Cell[TextData[{StyleBox["CMB", FontFamily->"Courier"], " (CMB.dat, label CMB): CMB anisotropies, which are damped by the energy injected by PBHs evaporating around recombination, S. K. Acharya and R. Khatri, ", ButtonBox["arXiv:2002.00898", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2002.00898"], None}, ButtonNote->"https://arxiv.org/abs/2002.00898"], "."}], "Item"],
+Cell[TextData[{StyleBox["EGR", FontFamily->"Courier"], " (EGR.dat, label EGB): extragalactic photon background, from ", ButtonBox["arXiv:0912.5297", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/0912.5297"], None}, ButtonNote->"https://arxiv.org/abs/0912.5297"], "."}], "Item"],
+Cell[TextData[{StyleBox["Voyager", FontFamily->"Courier"], " (Voyager.dat, label VOYAGER): electron and positron spectra measured by Voyager 1, M. Boudaud and M. Cirelli, ", ButtonBox["arXiv:1807.03075", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1807.03075"], None}, ButtonNote->"https://arxiv.org/abs/1807.03075"], "."}], "Item"],
+Cell[TextData[{StyleBox["Lensing", FontWeight->"Bold"], " (Section IV B)"}], "Text"],
+Cell[TextData[{StyleBox["SUB", FontFamily->"Courier"], " (SUB.dat, label HSC): microlensing search with the Subaru Hyper Suprime-Cam, N. Smyth et al., ", ButtonBox["arXiv:1910.01285", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1910.01285"], None}, ButtonNote->"https://arxiv.org/abs/1910.01285"], "."}], "Item"],
+Cell[TextData[{StyleBox["Kepler", FontFamily->"Courier"], " (Kepler.dat, no label): microlensing in the Kepler data, K. Griest, A. M. Cieplak and M. J. Lehner, ", ButtonBox["arXiv:1307.5798", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1307.5798"], None}, ButtonNote->"https://arxiv.org/abs/1307.5798"], "."}], "Item"],
+Cell[TextData[{StyleBox["MACHO", FontFamily->"Courier"], " (MACHO.dat, no label): MACHO microlensing survey, R. A. Allsman et al. (MACHO Collaboration), ", ButtonBox["astro-ph/0011506", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/astro-ph/0011506"], None}, ButtonNote->"https://arxiv.org/abs/astro-ph/0011506"], "."}], "Item"],
+Cell[TextData[{StyleBox["EROS", FontFamily->"Courier"], " (EROS.dat, label EROS): EROS-2 microlensing survey of the Magellanic Clouds, P. Tisserand et al. (EROS-2 Collaboration), ", ButtonBox["astro-ph/0607207", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/astro-ph/0607207"], None}, ButtonNote->"https://arxiv.org/abs/astro-ph/0607207"], "."}], "Item"],
+Cell[TextData[{StyleBox["OGLE", FontFamily->"Courier"], " (OGLE.dat, label OGLE in bold): OGLE microlensing, P. Mr\[OAcute]z et al., ", ButtonBox["arXiv:2403.02386", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2403.02386"], None}, ButtonNote->"https://arxiv.org/abs/2403.02386"], "."}], "Item"],
+Cell[TextData[{StyleBox["OGLEhc", FontFamily->"Courier"], " (OGLEhc.dat, label OGLEhc): OGLE high-cadence survey of the Magellanic Clouds, P. Mr\[OAcute]z et al., ", ButtonBox["arXiv:2410.06251", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2410.06251"], None}, ButtonNote->"https://arxiv.org/abs/2410.06251"], "."}], "Item"],
+Cell[TextData[{StyleBox["SNe", FontFamily->"Courier"], " (SNe.dat, no label): gravitational lensing of type Ia supernovae, M. Zumalac\[AAcute]rregui and U. Seljak, ", ButtonBox["arXiv:1712.02240", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1712.02240"], None}, ButtonNote->"https://arxiv.org/abs/1712.02240"], "."}], "Item"],
+Cell[TextData[{StyleBox["LIGOlens", FontFamily->"Courier"], " (LIGOlens.dat, no label): lensing of the gravitational-wave events observed by LIGO-Virgo-KAGRA, J. Urrutia, V. Vaskonen and H. Veerm\[ADoubleDot]e, ", ButtonBox["arXiv:2303.17601", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2303.17601"], None}, ButtonNote->"https://arxiv.org/abs/2303.17601"], "."}], "Item"],
+Cell[TextData[{StyleBox["Gravitational waves", FontWeight->"Bold"], " (Section IV C)"}], "Text"],
+Cell[TextData[{StyleBox["LIGO", FontFamily->"Courier"], " (LIGO.dat, label LVK in bold): merger rate of the black hole binaries observed by LIGO-Virgo-KAGRA up to the third observing run, M. Andr\[EAcute]s-Carcasona et al., ", ButtonBox["arXiv:2405.05732", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2405.05732"], None}, ButtonNote->"https://arxiv.org/abs/2405.05732"], "."}], "Item"],
+Cell[TextData[{StyleBox["Dynamics and structure formation", FontWeight->"Bold"], " (Section IV D)"}], "Text"],
+Cell[TextData[{StyleBox["Eridanus", FontFamily->"Courier"], " (Eridanus.dat, no label): compact stellar systems in ultra-faint dwarf galaxies, here Eridanus II, T. D. Brandt, ", ButtonBox["arXiv:1605.03665", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1605.03665"], None}, ButtonNote->"https://arxiv.org/abs/1605.03665"], "."}], "Item"],
+Cell[TextData[{StyleBox["Segue1", FontFamily->"Courier"], " (Segue1.dat, label DG): dynamics of the dwarf galaxy Segue 1, S. M. Koushiappas and A. Loeb, ", ButtonBox["arXiv:1704.01668", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1704.01668"], None}, ButtonNote->"https://arxiv.org/abs/1704.01668"], "."}], "Item"],
+Cell[TextData[{StyleBox["WB", FontFamily->"Courier"], " (WB.dat, no label): wide binaries in the Galactic halo, M. A. Monroy-Rodr\[IAcute]guez and C. Allen, ", ButtonBox["arXiv:1406.5169", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1406.5169"], None}, ButtonNote->"https://arxiv.org/abs/1406.5169"], "."}], "Item"],
+Cell[TextData[{StyleBox["DF", FontFamily->"Courier"], " (DynEff.dat, label DE): dynamical effects, from B. Carr, F. K\[UDoubleDot]hnel and L. Visinelli, ", ButtonBox["arXiv:2008.08077", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2008.08077"], None}, ButtonNote->"https://arxiv.org/abs/2008.08077"], "."}], "Item"],
+Cell[TextData[{StyleBox["LSS", FontFamily->"Courier"], " (LSS.dat, label LSS): large-scale structure, from ", ButtonBox["arXiv:2008.08077", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2008.08077"], None}, ButtonNote->"https://arxiv.org/abs/2008.08077"], "."}], "Item"],
+Cell[TextData[{StyleBox["Lya", FontFamily->"Courier"], " (Lya.dat): Lyman-", Cell[BoxData[FormBox["\[Alpha]", TraditionalForm]], FormatType->TraditionalForm], " forest, R. Murgia, G. Scelfo, M. Viel and A. Raccanelli, ", ButtonBox["arXiv:1903.10509", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1903.10509"], None}, ButtonNote->"https://arxiv.org/abs/1903.10509"], "."}], "Item"],
+Cell[TextData[{StyleBox["lyIso", FontFamily->"Courier"], " (LyIso.dat, no label): high-redshift Lyman-", Cell[BoxData[FormBox["\[Alpha]", TraditionalForm]], FormatType->TraditionalForm], " forest, M. M. Ivanov and S. Trifinopoulos, ", ButtonBox["arXiv:2508.04767", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2508.04767"], None}, ButtonNote->"https://arxiv.org/abs/2508.04767"], "."}], "Item"],
+Cell[TextData[{StyleBox["PlIso", FontFamily->"Courier"], " (PlIso.dat, label PLANCK): Planck bound on isocurvature perturbations, C. Gerlach, Y. Gouttenoire, A. J. Iovino and N. Leister, ", ButtonBox["arXiv:2508.08238", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2508.08238"], None}, ButtonNote->"https://arxiv.org/abs/2508.08238"], "."}], "Item"],
+Cell[TextData[{"The last three datasets constrain the isocurvature perturbations sourced by the Poisson fluctuations in the number of PBHs."}], "Text"],
+Cell[TextData[{StyleBox["Accretion", FontWeight->"Bold"], " (Section IV E)"}], "Text"],
+Cell[TextData[{StyleBox["acc", FontFamily->"Courier"], " (acc.dat, label CMBa): CMB bound on accreting PBHs, P. D. Serpico, V. Poulin, D. Inman and K. Kohri, ", ButtonBox["arXiv:2002.10771", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2002.10771"], None}, ButtonNote->"https://arxiv.org/abs/2002.10771"], "."}], "Item"],
+Cell[TextData[{StyleBox["xray", FontFamily->"Courier"], " (xray.dat, label XB): population of X-ray sources, Y. Inoue and A. Kusenko, ", ButtonBox["arXiv:1705.00791", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1705.00791"], None}, ButtonNote->"https://arxiv.org/abs/1705.00791"], "."}], "Item"],
+Cell[TextData[{StyleBox["Potential evidence", FontWeight->"Bold"], " (dashed contours in Fig. 4)"}], "Text"],
+Cell[TextData[{StyleBox["OGLEHint", FontFamily->"Courier"], " (OGLEhint.dat, label OGLE in plain font): ultra-short microlensing events in the five-year OGLE survey of the Galactic bulge, H. Niikura et al., ", ButtonBox["arXiv:1901.07120", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1901.07120"], None}, ButtonNote->"https://arxiv.org/abs/1901.07120"], "."}], "Item"],
+Cell[TextData[{StyleBox["LVKhint", FontFamily->"Courier"], " (LVKhint.dat, label LVK in plain font): PBH contribution to the binary black hole mergers observed by LIGO-Virgo-KAGRA, from ", ButtonBox["arXiv:2405.05732", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2405.05732"], None}, ButtonNote->"https://arxiv.org/abs/2405.05732"], "."}], "Item"],
+Cell[TextData[{StyleBox["SNEHint", FontFamily->"Courier"], " (SNeHint.dat, label SNe in plain font): calcium-rich transients interpreted as explosions of white dwarfs triggered by PBHs, J. Smirnov, A. Goobar, T. Linden and E. M\[ODoubleDot]rtsell, ", ButtonBox["arXiv:2211.00013", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2211.00013"], None}, ButtonNote->"https://arxiv.org/abs/2211.00013"], "."}], "Item"],
 Cell[BoxData[
  RowBox[{
   RowBox[{"(*", " ", "0912.5297", " ", "*)"}], "\[IndentingNewLine]", 
@@ -659,6 +703,7 @@ Cell[BoxData[
  CellLabel->
   "In[133]:=",ExpressionUUID->"e4647303-06ea-4b10-9ccb-e4051ce4c0d3"],
 
+Cell[TextData[{"Each table is turned into a function of ", Cell[BoxData[FormBox[RowBox[{"x", "=", SubscriptBox["log", "10"], "(", "M", "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " by ", StyleBox["interpolate", FontFamily->"Courier"], ", which returns the linear interpolation (", StyleBox["InterpolationOrder -> 1", FontFamily->"Courier"], ") of ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], SubscriptBox["f", "max"]}], TraditionalForm]], FormatType->TraditionalForm], " inside the mass range covered by the table and the value 100 outside it. Since the functions return the logarithm of the bound, the value 100 corresponds to ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "max"], "=", SuperscriptBox["10", "100"]}], TraditionalForm]], FormatType->TraditionalForm], ", that is, to no constraint: outside its mass range each curve lies far above the plotted region, and in the integrals of the second part a dataset contributes only inside its range, up to a negligible term suppressed by a factor ", Cell[BoxData[FormBox[SuperscriptBox["10", RowBox[{"-", "100"}]], TraditionalForm]], FormatType->TraditionalForm], ". The range is read from the first and the last row, which assumes that the tables are sorted in increasing mass, as is the case for all the files of the repository. The definitions use ", StyleBox["Set", FontFamily->"Courier"], " (", StyleBox["=", FontFamily->"Courier"], "), so the interpolating function of each table is built once, when the cell is evaluated."}], "Text"],
 Cell[BoxData[{
  RowBox[{
   RowBox[{"interpolate", "[", 
@@ -812,6 +857,7 @@ Cell[BoxData[{
  CellLabel->
   "In[109]:=",ExpressionUUID->"a86ffeb3-7d78-49a7-9674-4f5397f02391"],
 
+Cell[TextData[{"Two reference masses, in solar masses, are drawn as vertical dotted lines in Fig. 4. ", StyleBox["Mevap", FontFamily->"Courier"], " ", Cell[BoxData[FormBox[RowBox[{"=", "2.55", "\[Times]", SuperscriptBox["10", RowBox[{"-", "19"}]], " ", SubscriptBox["M", "\[CircleDot]"]}], TraditionalForm]], FormatType->TraditionalForm], ", about ", Cell[BoxData[FormBox[RowBox[{"5", "\[Times]", SuperscriptBox["10", "14"]}], TraditionalForm]], FormatType->TraditionalForm], " g, is the initial mass of a non-spinning PBH that completes its evaporation today, so lighter PBHs have evaporated by now, and ", StyleBox["Mcmb", FontFamily->"Courier"], " ", Cell[BoxData[FormBox[RowBox[{"=", "7", "\[Times]", SuperscriptBox["10", "18"], " ", SubscriptBox["M", "\[CircleDot]"]}], TraditionalForm]], FormatType->TraditionalForm], " is the horizon mass at the time of CMB formation. ", StyleBox["Mevap", FontFamily->"Courier"], " is also used in Fig. 5 as the lower end of the band ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], ">", "1"}], TraditionalForm]], FormatType->TraditionalForm], "."}], "Text"],
 Cell[BoxData[{
  RowBox[{
   RowBox[{"Mevap", " ", "=", " ", "2.55*^-19"}], ";"}], "\[IndentingNewLine]", 
@@ -822,6 +868,7 @@ Cell[BoxData[{
   3.9742753885803833`*^9}, {3.974275419800724*^9, 3.974275431665512*^9}},
  CellLabel->"In[81]:=",ExpressionUUID->"f7711597-b685-446c-a980-8b589c54b19d"],
 
+Cell[TextData[{"The next cell produces Fig. 4 of the review. The interpolated constraints are plotted as functions of ", Cell[BoxData[FormBox[RowBox[{"x", "=", SubscriptBox["log", "10"], "(", "M", "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " for masses between ", Cell[BoxData[FormBox[SuperscriptBox["10", RowBox[{"-", "24"}]], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox[RowBox[{SuperscriptBox["10", "20"], " ", SubscriptBox["M", "\[CircleDot]"]}], TraditionalForm]], FormatType->TraditionalForm], ", in the window ", Cell[BoxData[FormBox[RowBox[{SuperscriptBox["10", RowBox[{"-", "11"}]], "\[LessEqual]", SubscriptBox["f", "PBH"], "\[LessEqual]", "1"}], TraditionalForm]], FormatType->TraditionalForm], ", and ", StyleBox["Filling -> Top", FontFamily->"Courier"], " shades the region above each curve, which is excluded by the corresponding observation, with 10% opacity, so that all curves remain visible where they overlap. The dotted grid lines mark ", StyleBox["Mevap", FontFamily->"Courier"], ", ", StyleBox["Mcmb", FontFamily->"Courier"], " and ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], ", and the frame ticks are generated by ", StyleBox["logticksx", FontFamily->"Courier"], ". The labels are placed by hand next to the dominant constraint in each mass range, in bold for the constraints and in plain font for the potential evidence. The last three ", StyleBox["Graphics", FontFamily->"Courier"], " objects draw the dashed contours of the regions associated with the potential evidence; the OGLEhint.dat and LVKhint.dat tables are converted to base-10 logarithms inside ", StyleBox["Polygon", FontFamily->"Courier"], ", while SNeHint.dat is already in logarithmic units."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -44250,6 +44297,12 @@ Cell["Constraints for extended mass functions", "Section",
    3.948518457598445*^9}},ExpressionUUID->"05c71ad1-239f-4ff7-9489-\
 4c36d6b7fe80"],
 
+Cell[TextData[{"An observable to which every PBH contributes independently depends linearly on the mass function, ", Cell[BoxData[FormBox[RowBox[{"A", "[", "\[Psi]", "]", "=", SubscriptBox["A", "0"], "+", "\[Integral]", "\[DifferentialD]", " ", "ln", " ", "M", " ", SubscriptBox["A", "1"], "(", "M", ")", " ", "\[Psi]", "(", "M", ")"}], TraditionalForm]], FormatType->TraditionalForm], ", where ", Cell[BoxData[FormBox[SubscriptBox["A", "0"], TraditionalForm]], FormatType->TraditionalForm], " is its value in the absence of PBHs, see Eq. (26) of the review. Imposing the observational bound ", Cell[BoxData[FormBox[RowBox[{"A", "[", "\[Psi]", "]", "\[LessEqual]", SubscriptBox["A", "exp"]}], TraditionalForm]], FormatType->TraditionalForm], " on a monochromatic population gives ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "max"], "(", "M", ")", "=", "(", SubscriptBox["A", "exp"], "-", SubscriptBox["A", "0"], ")", "/", SubscriptBox["A", "1"], "(", "M", ")"}], TraditionalForm]], FormatType->TraditionalForm], ", so the kernel ", Cell[BoxData[FormBox[SubscriptBox["A", "1"], TraditionalForm]], FormatType->TraditionalForm], " is fixed by the monochromatic constraint, and the same bound applied to a general mass function becomes"}], "Text"],
+Cell[BoxData[FormBox[RowBox[{"\[Integral]", "\[DifferentialD]", " ", "ln", " ", "M", " ", FractionBox[RowBox[{"\[Psi]", "(", "M", ")"}], RowBox[{SubscriptBox["f", "max"], "(", "M", ")"}]], "\[LessEqual]", "1", ","}], TraditionalForm]], "DisplayFormula"],
+Cell[TextData[{"which is Eq. (28) of the review, with ", Cell[BoxData[FormBox["\[Psi]", TraditionalForm]], FormatType->TraditionalForm], " normalised to the total abundance, ", Cell[BoxData[FormBox[RowBox[{"\[Integral]", "\[DifferentialD]", " ", "ln", " ", "M", " ", "\[Psi]", "(", "M", ")", "=", SubscriptBox["f", "PBH"]}], TraditionalForm]], FormatType->TraditionalForm], ". If ", Cell[BoxData[FormBox["\[Psi]", TraditionalForm]], FormatType->TraditionalForm], " is instead normalised to unity, as in this notebook, the left-hand side is the value of the integral for ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], ", and since it grows linearly with ", Cell[BoxData[FormBox[SubscriptBox["f", "PBH"], TraditionalForm]], FormatType->TraditionalForm], " the constraint becomes"}], "Text"],
+Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "\[LessEqual]", FractionBox["1", "I"], ",", "    ", "I", "\[Congruent]", "\[Integral]", "\[DifferentialD]", " ", "ln", " ", "M", " ", FractionBox[RowBox[{"\[Psi]", "(", "M", ")"}], RowBox[{SubscriptBox["f", "max"], "(", "M", ")"}]], "."}], TraditionalForm]], "DisplayFormula"],
+Cell[TextData[{"The function ", StyleBox["constr[\[Psi], constrf, logm1, logm2]", FontFamily->"Courier"], " computes ", Cell[BoxData[FormBox["I", TraditionalForm]], FormatType->TraditionalForm], " for a mass function ", StyleBox["\[Psi]", FontFamily->"Courier"], ", given as a pure function of the mass in solar masses and normalised to unity, and for a constraint ", StyleBox["constrf", FontFamily->"Courier"], ", one of the functions defined above, which returns ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], SubscriptBox["f", "max"]}], TraditionalForm]], FormatType->TraditionalForm], " as a function of ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", "M", "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], ". The integral is computed in the variable ", Cell[BoxData[FormBox[RowBox[{"x", "=", SubscriptBox["log", "10"], "(", "M", "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], ", for which ", Cell[BoxData[FormBox[RowBox[{"\[DifferentialD]", " ", "ln", " ", "M", "=", "ln", " ", "10", " ", "\[DifferentialD]", "x"}], TraditionalForm]], FormatType->TraditionalForm], ", so that the integrand reads ", StyleBox["Log[10] \[Psi][10^x]/10^constrf[x]", FontFamily->"Courier"], ", between the limits ", StyleBox["logm1", FontFamily->"Courier"], " and ", StyleBox["logm2", FontFamily->"Courier"], ", which are set separately for each dataset in the scans below. ", StyleBox["NIntegrate", FontFamily->"Courier"], " uses a Gauss-Kronrod rule with a relative precision goal of ", Cell[BoxData[FormBox[SuperscriptBox["10", RowBox[{"-", "3"}]], TraditionalForm]], FormatType->TraditionalForm], " and no absolute accuracy goal (", StyleBox["AccuracyGoal -> Infinity", FontFamily->"Courier"], "), so that integrals much smaller than one are also computed to the requested relative precision. The comment at the top of the cell summarises the conventions adopted for the mass functions below, ", Cell[BoxData[FormBox[RowBox[{"\[Integral]", "\[DifferentialD]", " ", "ln", " ", "m", " ", "\[Psi]", "(", "m", ")", "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "m", "\[RightAngleBracket]", "=", "(", "\[Integral]", "\[DifferentialD]", " ", "ln", " ", "m", " ", SuperscriptBox["m", RowBox[{"-", "1"}]], " ", "\[Psi]", "(", "m", ")", SuperscriptBox[")", RowBox[{"-", "1"}]]}], TraditionalForm]], FormatType->TraditionalForm], ", which is Eq. (2) of the review with ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], "."}], "Text"],
+Cell[TextData[{"Only ten of the datasets of Fig. 4 enter the constraints on extended mass functions: the accretion bound ", StyleBox["acc", FontFamily->"Courier"], ", the microlensing bounds ", StyleBox["OGLE", FontFamily->"Courier"], ", ", StyleBox["OGLEhc", FontFamily->"Courier"], ", ", StyleBox["EROS", FontFamily->"Courier"], " and ", StyleBox["SUB", FontFamily->"Courier"], " (HSC), the merger-rate bound ", StyleBox["LIGO", FontFamily->"Courier"], " and the evaporation bounds ", StyleBox["BBN", FontFamily->"Courier"], ", ", StyleBox["CMB", FontFamily->"Courier"], ", ", StyleBox["EGR", FontFamily->"Courier"], " and ", StyleBox["Voyager", FontFamily->"Courier"], ". For every point in the parameter space of a mass function, the scans below store the ten integrals ", Cell[BoxData[FormBox[SubscriptBox["I", "j"], TraditionalForm]], FormatType->TraditionalForm], " in this order, so that element 1 is accretion, elements 2 to 5 are microlensing, element 6 is the merger rate and elements 7 to 10 are evaporation. The plotting cells combine different datasets by adding their integrals, and the bound they show is ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "\[LessEqual]", "1", "/", SubscriptBox["\[Sum]", "j"], SubscriptBox["I", "j"]}], TraditionalForm]], FormatType->TraditionalForm], ", where in Fig. 5 the sum runs over the datasets of a single class and in Fig. 6 over all ten datasets."}], "Text"],
 Cell[BoxData[
  RowBox[{
   RowBox[{"(*", " ", 
@@ -44317,6 +44370,7 @@ Cell["Log-normal", "Subsection",
    3.948539725813051*^9},ExpressionUUID->"f75778f7-280b-4528-974d-\
 5b98428b492b"],
 
+Cell[TextData[{"The log-normal mass function, Eq. (3) of the review, is ", Cell[BoxData[FormBox[RowBox[{"\[Psi]", "(", "M", ")", "=", FractionBox["n", RowBox[{SqrtBox[RowBox[{"2", "\[Pi]"}]], " ", "\[Sigma]"}]], "exp", "[", "-", FractionBox[RowBox[{SuperscriptBox["ln", "2"], "(", "M", "/", SubscriptBox["M", "c"], ")"}], RowBox[{"2", SuperscriptBox["\[Sigma]", "2"]}]], "]"}], TraditionalForm]], FormatType->TraditionalForm], ". In the code it is parametrised by its mean mass ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], ", the argument ", StyleBox["mavg", FontFamily->"Courier"], ", and by its width ", Cell[BoxData[FormBox["\[Sigma]", TraditionalForm]], FormatType->TraditionalForm], ", with the mode mass written as ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "c"], "=", "c", " ", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], ". The two ", StyleBox["Solve", FontFamily->"Courier"], " calls fix the constants ", Cell[BoxData[FormBox["n", TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox["c", TraditionalForm]], FormatType->TraditionalForm], " by imposing the normalisation ", Cell[BoxData[FormBox[RowBox[{"\[Integral]", "\[DifferentialD]", " ", "ln", " ", "M", " ", "\[Psi]", "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], " and the mean mass ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "M", "\[RightAngleBracket]", "=", "(", "\[Integral]", "\[DifferentialD]", " ", "ln", " ", "M", " ", SuperscriptBox["M", RowBox[{"-", "1"}]], " ", "\[Psi]", SuperscriptBox[")", RowBox[{"-", "1"}]]}], TraditionalForm]], FormatType->TraditionalForm], "; the outputs show that ", Cell[BoxData[FormBox[RowBox[{"n", "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox[RowBox[{"c", "=", SuperscriptBox["\[ExponentialE]", RowBox[{SuperscriptBox["\[Sigma]", "2"], "/", "2"}]]}], TraditionalForm]], FormatType->TraditionalForm], ", i.e. ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "c"], "=", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]", " ", SuperscriptBox["\[ExponentialE]", RowBox[{SuperscriptBox["\[Sigma]", "2"], "/", "2"}]]}], TraditionalForm]], FormatType->TraditionalForm], ", in agreement with the relation ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", SubscriptBox["M", "PBH"], "\[RightAngleBracket]", "=", SubscriptBox["M", "c"], " ", SuperscriptBox["\[ExponentialE]", RowBox[{"-", SuperscriptBox["\[Sigma]", "2"], "/", "2"}]]}], TraditionalForm]], FormatType->TraditionalForm], " given below Eq. (3) of the review. The result is stored in ", StyleBox["\[Psi][mavg, \[Sigma]]", FontFamily->"Courier"], ", a pure function of the mass."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -44491,6 +44545,7 @@ Cell[BoxData[
   "Out[257]=",ExpressionUUID->"6ee5e8cd-8378-4581-9e17-e047ca77c54f"]
 }, Open  ]],
 
+Cell[TextData[{"Shape of the log-normal mass function for ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "M", "\[RightAngleBracket]", "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox[RowBox[{"\[Sigma]", "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], ", as a function of ", Cell[BoxData[FormBox[RowBox[{"M", "/", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], " on logarithmic axes."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -72856,6 +72911,7 @@ Bdjo+KZPadOI/wNWZQ0f
  CellLabel->"Out[63]=",ExpressionUUID->"bcb10349-7a3f-4582-8375-32e0bfa12ffe"]
 }, Open  ]],
 
+Cell[TextData[{"Scan for ", Cell[BoxData[FormBox[RowBox[{"\[Sigma]", "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], ", used in the upper right panel of Fig. 5. The ten integrals are evaluated for ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]", "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " from -24 to 4.4 in steps of 0.2 and stored in ", StyleBox["clist", FontFamily->"Courier"], " as elements of the form ", Cell[BoxData[FormBox[RowBox[{"{", SubscriptBox["log", "10"], "\[LeftAngleBracket]", "M", "\[RightAngleBracket]", ",", "{", SubscriptBox["I", "1"], ",", "\[Ellipsis]", ",", SubscriptBox["I", "10"], "}", "}"}], TraditionalForm]], FormatType->TraditionalForm], ". ", StyleBox["ParallelMap", FontFamily->"Courier"], " distributes the grid points over the parallel subkernels, ", StyleBox["Quiet", FontFamily->"Courier"], " suppresses the messages issued by ", StyleBox["NIntegrate", FontFamily->"Courier"], ", and the output of the cell is the wall-clock time of the scan in minutes."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -72986,6 +73042,7 @@ Cell[BoxData["0.05549605`"], "Output",
  CellLabel->"Out[64]=",ExpressionUUID->"601bb787-8469-4fe3-95e2-694233b43694"]
 }, Open  ]],
 
+Cell[TextData[{"Upper right panel of Fig. 5. For each class of constraints the solid curve, with the excluded region shaded above it, shows the bound ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "\[LessEqual]", "1", "/", SubscriptBox["\[Sum]", "j"], SubscriptBox["I", "j"]}], TraditionalForm]], FormatType->TraditionalForm], " as a function of ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], ", where the sum includes element 1 of the list of integrals for accretion, elements 2 to 5 for microlensing, element 6 for the merger rate and elements 7 to 10 for evaporation. The guard ", StyleBox["Max[0.001, ...]", FontFamily->"Courier"], " limits the plotted bound to ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "\[LessEqual]", SuperscriptBox["10", "3"]}], TraditionalForm]], FormatType->TraditionalForm], ", which avoids divergences at the points where the mass function does not overlap with any dataset of the class. The dashed curves show the monochromatic bounds of the same classes as a function of ", Cell[BoxData[FormBox["M", TraditionalForm]], FormatType->TraditionalForm], ", obtained by combining the datasets of each class as ", Cell[BoxData[FormBox[RowBox[{"(", SubscriptBox["\[Sum]", "j"], SubsuperscriptBox["f", RowBox[{"max", ",", "j"}], RowBox[{"-", "1"}]], SuperscriptBox[")", RowBox[{"-", "1"}]]}], TraditionalForm]], FormatType->TraditionalForm], ", which is the limit of ", Cell[BoxData[FormBox[RowBox[{"1", "/", SubscriptBox["\[Sum]", "j"], SubscriptBox["I", "j"]}], TraditionalForm]], FormatType->TraditionalForm], " for a monochromatic mass function. The shaded band above ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], ", drawn for masses above ", StyleBox["Mevap", FontFamily->"Courier"], ", marks the region where PBHs that survive until today would exceed the dark matter density."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -89193,6 +89250,7 @@ vyUT4MaEyANyEpMzgrx29vopohJ57/dTsvf+35TsP55dM5I=
  CellLabel->"Out[65]=",ExpressionUUID->"684d2c53-b52a-4b25-98d8-9aff4cca86bb"]
 }, Open  ]],
 
+Cell[TextData[{"Two-dimensional scan used in the left panel of Fig. 6. The ten integrals are computed on a grid with ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]", "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " from -18 to 3 in steps of 0.1 and 80 equally spaced values of ", Cell[BoxData[FormBox["\[Sigma]", TraditionalForm]], FormatType->TraditionalForm], " between 0.03 and 7, and the elements of ", StyleBox["clist", FontFamily->"Courier"], " have the form ", Cell[BoxData[FormBox[RowBox[{"{", SubscriptBox["log", "10"], "\[LeftAngleBracket]", "M", "\[RightAngleBracket]", ",", "\[Sigma]", ",", "{", SubscriptBox["I", "1"], ",", "\[Ellipsis]", ",", SubscriptBox["I", "10"], "}", "}"}], TraditionalForm]], FormatType->TraditionalForm], "."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -89359,6 +89417,7 @@ Cell[BoxData["4.2572559666666665`"], "Output",
   "Out[263]=",ExpressionUUID->"1d8982e8-f024-4d06-973e-830aacd4218f"]
 }, Open  ]],
 
+Cell[TextData[{"Left panel of Fig. 6. The colour gives ", Cell[BoxData[FormBox[SubscriptBox["log", "10"], TraditionalForm]], FormatType->TraditionalForm], " of the maximal dark matter fraction allowed by the ten constraints together, ", Cell[BoxData[FormBox[RowBox[{"1", "/", SubscriptBox["\[Sum]", "j"], SubscriptBox["I", "j"]}], TraditionalForm]], FormatType->TraditionalForm], ", as a function of ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox["\[Sigma]", TraditionalForm]], FormatType->TraditionalForm], ". The plotted value is limited from below to -5 and from above to ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", "1", "/", "1.01", ")"}], TraditionalForm]], FormatType->TraditionalForm], ", through ", StyleBox["Max[1.01, ...]", FontFamily->"Courier"], ", so the colour scale runs from white, where ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "\[LessEqual]", SuperscriptBox["10", RowBox[{"-", "5"}]]}], TraditionalForm]], FormatType->TraditionalForm], ", to black, where the constraints allow ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["f", "PBH"], "\[TildeEqual]", "1"}], TraditionalForm]], FormatType->TraditionalForm], " and PBHs can make up all of the dark matter. The map is drawn by ", StyleBox["ListDensityPlotR", FontFamily->"Courier"], " with a raster size of 500 pixels, and ", StyleBox["BarLegend", FontFamily->"Courier"], " adds the colour bar with the same colour function ", StyleBox["colorf", FontFamily->"Courier"], "."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -94542,6 +94601,7 @@ Cell["Critical collapse", "Subsection",
    3.948539729890332*^9},ExpressionUUID->"d69d749d-6ec4-4266-8d66-\
 6cab88685391"],
 
+Cell[TextData[{"The critical-collapse mass function, Eq. (13) of the review, is ", Cell[BoxData[FormBox[RowBox[{"\[Psi]", "(", "M", ")", "\[Proportional]", SuperscriptBox["M", RowBox[{"1", "+", "1", "/", "\[Gamma]"}]], "exp", "[", "-", SubscriptBox["c", "1"], "(", "M", "/", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]", SuperscriptBox[")", SubscriptBox["c", "2"]], "]"}], TraditionalForm]], FormatType->TraditionalForm], ", where ", Cell[BoxData[FormBox["\[Gamma]", TraditionalForm]], FormatType->TraditionalForm], " is the universal exponent of critical collapse. The code takes ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["c", "2"], "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], " and writes ", Cell[BoxData[FormBox[RowBox[{"\[Psi]", "(", "M", ")", "=", "n", " ", "(", "M", "/", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]", SuperscriptBox[")", RowBox[{"1", "+", "1", "/", "\[Gamma]"}]], "exp", "(", "-", "c", " ", "M", "/", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]", ")"}], TraditionalForm]], FormatType->TraditionalForm], ", with ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], " given by ", StyleBox["mavg", FontFamily->"Courier"], ". As in the log-normal case, ", Cell[BoxData[FormBox["n", TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox["c", TraditionalForm]], FormatType->TraditionalForm], " are fixed by the normalisation and by requiring that ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], " is the mean mass, which gives ", Cell[BoxData[FormBox[RowBox[{"n", "=", SuperscriptBox["c", RowBox[{"1", "+", "1", "/", "\[Gamma]"}]], "/", "\[CapitalGamma]", "(", "1", "+", "1", "/", "\[Gamma]", ")"}], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox[RowBox[{"c", "=", "\[CapitalGamma]", "(", "1", "+", "1", "/", "\[Gamma]", ")", "/", "\[CapitalGamma]", "(", "1", "/", "\[Gamma]", ")", "=", "1", "/", "\[Gamma]"}], TraditionalForm]], FormatType->TraditionalForm], ". The exponent is then set to ", Cell[BoxData[FormBox[RowBox[{"\[Gamma]", "=", "0.36"}], TraditionalForm]], FormatType->TraditionalForm], ", the value used for the upper left panel of Fig. 5 of the review, so that ", StyleBox["\[Psi][mavg]", FontFamily->"Courier"], " is a pure function of the mass."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -94705,6 +94765,7 @@ Cell[BoxData[
  CellLabel->"Out[70]=",ExpressionUUID->"ac8bf057-bdf4-4d04-a4e4-e711d1dc0afd"]
 }, Open  ]],
 
+Cell[TextData[{"Shape of the critical-collapse mass function as a function of ", Cell[BoxData[FormBox[RowBox[{"M", "/", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], ", with the power-law growth ", Cell[BoxData[FormBox[RowBox[{"\[Proportional]", SuperscriptBox["M", RowBox[{"1", "+", "1", "/", "\[Gamma]"}]]}], TraditionalForm]], FormatType->TraditionalForm], " at small masses and the exponential cut-off above ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], "."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -123080,6 +123141,7 @@ DgsOiWUzV5lIEfT/8H2SwYJanhUhv+ylyPGYusXzZSzIt51sSrojRW50G77f
  CellLabel->"Out[71]=",ExpressionUUID->"2395ff60-9dd7-4a98-a6be-27013064471c"]
 }, Open  ]],
 
+Cell[TextData[{"Scan over ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", "\[LeftAngleBracket]", "M", "\[RightAngleBracket]", "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " from -24 to 4.4 in steps of 0.2, with the same ten constraints and the same output format as for the log-normal mass function."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -123192,6 +123254,7 @@ Cell[BoxData["0.07062686666666668`"], "Output",
   "Out[262]=",ExpressionUUID->"8b5acdc5-143d-4041-9c3d-80b4edd03de7"]
 }, Open  ]],
 
+Cell[TextData[{"Upper left panel of Fig. 5, built in the same way as the log-normal panel. Since this mass function is relatively narrow, the bounds (solid curves) differ only mildly from the monochromatic ones (dashed curves), as discussed in Section VI of the review."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -143255,6 +143318,7 @@ Cell["Cut power-law", "Subsection",
    3.97236009453952*^9}},ExpressionUUID->"d1bc7e08-e503-43bd-b4bf-\
 f4abaa664f46"],
 
+Cell[TextData[{"The cut power-law mass function, Eq. (20) of the review, is ", Cell[BoxData[FormBox[RowBox[{"\[Psi]", "(", "M", ")", "=", "n", " ", SuperscriptBox["M", "\[Alpha]"]}], TraditionalForm]], FormatType->TraditionalForm], " for ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "min"], "\[LessEqual]", "M", "\[LessEqual]", SubscriptBox["M", "max"]}], TraditionalForm]], FormatType->TraditionalForm], " and vanishes outside this interval, which the code implements with ", StyleBox["UnitStep", FontFamily->"Courier"], ". This mass function is parametrised directly by its cut-offs, so only the normalisation ", Cell[BoxData[FormBox[RowBox[{"\[Integral]", "\[DifferentialD]", " ", "ln", " ", "M", " ", "\[Psi]", "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], " is imposed, which gives ", Cell[BoxData[FormBox[RowBox[{"n", "=", "\[Alpha]", "/", "(", SubsuperscriptBox["M", "max", "\[Alpha]"], "-", SubsuperscriptBox["M", "min", "\[Alpha]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], ". The normalisation remains finite for ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "min"], "\[RightArrow]", "0"}], TraditionalForm]], FormatType->TraditionalForm], " when ", Cell[BoxData[FormBox[RowBox[{"\[Alpha]", ">", "0"}], TraditionalForm]], FormatType->TraditionalForm], " and for ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "max"], "\[RightArrow]", "\[Infinity]"}], TraditionalForm]], FormatType->TraditionalForm], " when ", Cell[BoxData[FormBox[RowBox[{"\[Alpha]", "<", "0"}], TraditionalForm]], FormatType->TraditionalForm], ", and the two cases are treated accordingly in the scans below."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -143352,6 +143416,7 @@ Cell[BoxData[
   "Out[236]=",ExpressionUUID->"79b6a34d-dcce-423a-91ee-df5d1733c5bf"]
 }, Open  ]],
 
+Cell[TextData[{"Shape of the cut power-law mass function for ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "min"], "=", "0"}], TraditionalForm]], FormatType->TraditionalForm], ", ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "max"], "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox[RowBox[{"\[Alpha]", "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], "."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -171648,6 +171713,7 @@ SubscriptBox[\\(m\\), \\(max\\)]\\)\"", TraditionalForm], None}},
   "Out[237]=",ExpressionUUID->"6c227d38-2526-484b-82de-69b2c8c93ae8"]
 }, Open  ]],
 
+Cell[TextData[{"Scan for the lower right panel of Fig. 5: ", Cell[BoxData[FormBox[RowBox[{"\[Alpha]", "=", "1"}], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "min"], "=", "0"}], TraditionalForm]], FormatType->TraditionalForm], ", so that the mass function extends down to arbitrarily small masses and is cut at ", Cell[BoxData[FormBox[SubscriptBox["M", "max"], TraditionalForm]], FormatType->TraditionalForm], ". The integrals are evaluated for ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", SubscriptBox["M", "max"], "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " from -24 to 4.4 in steps of 0.2 and stored in ", StyleBox["clist", FontFamily->"Courier"], " with the same format as above, with ", Cell[BoxData[FormBox[SubscriptBox["M", "max"], TraditionalForm]], FormatType->TraditionalForm], " in place of ", Cell[BoxData[FormBox[RowBox[{"\[LeftAngleBracket]", "M", "\[RightAngleBracket]"}], TraditionalForm]], FormatType->TraditionalForm], "."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[{
@@ -171782,6 +171848,7 @@ Cell[BoxData["0.6881450683333332`"], "Output",
   "Out[270]=",ExpressionUUID->"b4addbd2-71a4-8243-b6e9-b7d8690dbe8a"]
 }, Open  ]],
 
+Cell[TextData[{"Lower right panel of Fig. 5: the bounds of the four classes of constraints as a function of ", Cell[BoxData[FormBox[SubscriptBox["M", "max"], TraditionalForm]], FormatType->TraditionalForm], ", compared with the monochromatic bounds (dashed)."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -191928,6 +191995,7 @@ Italic, Rule[StripOnInput, False]], \
   "Out[271]=",ExpressionUUID->"337f6be8-fb0a-8543-8050-ae9e5e637538"]
 }, Open  ]],
 
+Cell[TextData[{"Scan for the lower left panel of Fig. 5: ", Cell[BoxData[FormBox[RowBox[{"\[Alpha]", "=", "-", "1"}], TraditionalForm]], FormatType->TraditionalForm], " with the upper cut-off at ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "max"], "=", SuperscriptBox["10", "20"], " ", SubscriptBox["M", "\[CircleDot]"]}], TraditionalForm]], FormatType->TraditionalForm], ", far above the masses probed by the ten constraints, for ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", SubscriptBox["M", "min"], "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " from -24 to 4.4 in steps of 0.2."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[{
@@ -192077,6 +192145,7 @@ Cell[BoxData["0.9644904933333333`"], "Output",
   "Out[273]=",ExpressionUUID->"f9404933-7c20-1e43-948f-38ecf1ed1966"]
 }, Open  ]],
 
+Cell[TextData[{"Lower left panel of Fig. 5: the bounds of the four classes of constraints as a function of ", Cell[BoxData[FormBox[SubscriptBox["M", "min"], TraditionalForm]], FormatType->TraditionalForm], ", compared with the monochromatic bounds (dashed)."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -212250,6 +212319,7 @@ Italic, Rule[StripOnInput, False]], \
   "Out[274]=",ExpressionUUID->"1667b054-2204-864f-8b21-22a36639c326"]
 }, Open  ]],
 
+Cell[TextData[{"The next two scans are used for the middle and right panels of Fig. 6, which assume a large separation between the cut-offs, ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "min"], "\[LessLess]", SubscriptBox["M", "max"]}], TraditionalForm]], FormatType->TraditionalForm], ". For ", Cell[BoxData[FormBox[RowBox[{"\[Alpha]", "<", "0"}], TraditionalForm]], FormatType->TraditionalForm], " the upper cut-off is kept at ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "max"], "=", SuperscriptBox["10", "20"], " ", SubscriptBox["M", "\[CircleDot]"]}], TraditionalForm]], FormatType->TraditionalForm], ", and the grid covers ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", SubscriptBox["M", "min"], "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " from -18 to 3 in steps of 0.2 and 31 values of ", Cell[BoxData[FormBox[RowBox[{"-", "\[Alpha]"}], TraditionalForm]], FormatType->TraditionalForm], " between 0.1 and 2, equally spaced in ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", "-", "\[Alpha]", ")"}], TraditionalForm]], FormatType->TraditionalForm], ". The results are stored in ", StyleBox["clist1", FontFamily->"Courier"], " as elements of the form ", Cell[BoxData[FormBox[RowBox[{"{", SubscriptBox["log", "10"], SubscriptBox["M", "min"], ",", "\[Alpha]", ",", "{", SubscriptBox["I", "1"], ",", "\[Ellipsis]", ",", SubscriptBox["I", "10"], "}", "}"}], TraditionalForm]], FormatType->TraditionalForm], "."}], "Text"],
 Cell[BoxData[
  RowBox[{
   RowBox[{
@@ -212449,6 +212519,7 @@ Cell[BoxData[
    3.974429650770831*^9},ExpressionUUID->"7d6e7db2-fac0-4dbb-bc96-\
 28194fb7b3cf"],
 
+Cell[TextData[{"Middle panel of Fig. 6: the maximal ", Cell[BoxData[FormBox[SubscriptBox["f", "PBH"], TraditionalForm]], FormatType->TraditionalForm], " allowed by the ten constraints together, with the same colour coding as for the log-normal mass function, as a function of ", Cell[BoxData[FormBox[SubscriptBox["M", "min"], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox[RowBox[{"-", "\[Alpha]"}], TraditionalForm]], FormatType->TraditionalForm], ", on a logarithmic vertical axis with ticks at simple fractions."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -218420,6 +218491,7 @@ qpd6/v++trYe
   "Out[245]=",ExpressionUUID->"40d0b324-289a-420b-8521-22983778a875"]
 }, Open  ]],
 
+Cell[TextData[{"For ", Cell[BoxData[FormBox[RowBox[{"\[Alpha]", ">", "0"}], TraditionalForm]], FormatType->TraditionalForm], " the lower cut-off is set to ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["M", "min"], "=", SuperscriptBox["10", RowBox[{"-", "25"}]], " ", SubscriptBox["M", "\[CircleDot]"]}], TraditionalForm]], FormatType->TraditionalForm], ", below the lightest mass in the evaporation tables, and the grid covers ", Cell[BoxData[FormBox[RowBox[{SubscriptBox["log", "10"], "(", SubscriptBox["M", "max"], "/", SubscriptBox["M", "\[CircleDot]"], ")"}], TraditionalForm]], FormatType->TraditionalForm], " from -18 to 3 in steps of 0.2 and the same 31 values of ", Cell[BoxData[FormBox["\[Alpha]", TraditionalForm]], FormatType->TraditionalForm], " between 0.1 and 2. The results are stored in ", StyleBox["clist2", FontFamily->"Courier"], "."}], "Text"],
 Cell[BoxData[
  RowBox[{
   RowBox[{
@@ -218618,6 +218690,7 @@ Cell[BoxData[
    3.974430250824235*^9}},ExpressionUUID->"60943355-c135-4a9d-ab88-\
 05e4e8b1dad5"],
 
+Cell[TextData[{"Right panel of Fig. 6: the maximal ", Cell[BoxData[FormBox[SubscriptBox["f", "PBH"], TraditionalForm]], FormatType->TraditionalForm], " allowed by the ten constraints together as a function of ", Cell[BoxData[FormBox[SubscriptBox["M", "max"], TraditionalForm]], FormatType->TraditionalForm], " and ", Cell[BoxData[FormBox["\[Alpha]", TraditionalForm]], FormatType->TraditionalForm], "."}], "Text"],
 Cell[CellGroupData[{
 
 Cell[BoxData[
@@ -223536,6 +223609,13 @@ uHmev+6k5wesPD/tXs//P/rIAcM=
   "Out[250]=",ExpressionUUID->"d656b6b8-54d2-4d8e-be3f-6956b50488b5"]
 }, Open  ]]
 }, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell["References", "Section"],
+Cell[TextData[{"B. Carr, A. J. Iovino, G. Perna, V. Vaskonen and H. Veerm\[ADoubleDot]e, ", StyleBox["Primordial black holes: constraints, potential evidence and prospects", FontSlant->"Italic"], ", ", ButtonBox["arXiv:2601.06024", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/2601.06024"], None}, ButtonNote->"https://arxiv.org/abs/2601.06024"], "."}], "Item"],
+Cell[TextData[{"B. Carr, M. Raidal, T. Tenkanen, V. Vaskonen and H. Veerm\[ADoubleDot]e, ", StyleBox["Primordial black hole constraints for extended mass functions", FontSlant->"Italic"], ", Phys. Rev. D 96, 023514 (2017), ", ButtonBox["arXiv:1705.05567", BaseStyle->"Hyperlink", ButtonData->{URL["https://arxiv.org/abs/1705.05567"], None}, ButtonNote->"https://arxiv.org/abs/1705.05567"], "."}], "Item"],
+Cell[TextData[{"The references for the individual datasets are listed in the section ", StyleBox["Constraints for monochromatic PBH mass functions", FontSlant->"Italic"], ", and their arXiv numbers are also given in the comments of the import cell."}], "Text"]
+}, Open  ]]
 }, Open  ]]
 },
 WindowSize->{1141.8, 568.8},
@@ -223547,121 +223627,3 @@ StyleDefinitions->"Default.nb",
 ExpressionUUID->"7db7b424-3019-b24f-9e60-e7741ded0563"
 ]
 (* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[558, 20, 18145, 460, 328, "Input",ExpressionUUID->"effc7fcf-9d85-4439-959d-43935be232de"],
-Cell[18706, 482, 315, 6, 22, "Input",ExpressionUUID->"a0e4cc96-8ff2-4031-a768-10d09562b41d"],
-Cell[CellGroupData[{
-Cell[19046, 492, 487, 7, 54, "Section",ExpressionUUID->"5a1303fc-60eb-4977-b11d-c883f5e1789b"],
-Cell[19536, 501, 7278, 158, 830, "Input",ExpressionUUID->"e4647303-06ea-4b10-9ccb-e4051ce4c0d3"],
-Cell[26817, 661, 5828, 151, 373, "Input",ExpressionUUID->"a86ffeb3-7d78-49a7-9674-4f5397f02391"],
-Cell[32648, 814, 457, 8, 38, "Input",ExpressionUUID->"f7711597-b685-446c-a980-8b589c54b19d"],
-Cell[CellGroupData[{
-Cell[33130, 826, 16524, 433, 444, "Input",ExpressionUUID->"7c87b3d2-37f1-4ab4-b5e8-f443f6ebd5f9"],
-Cell[49657, 1261, 2186490, 42974, 281, "Output",ExpressionUUID->"5a5336f2-8e1e-f14c-a389-54462531d3b0"]
-}, Open  ]]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[2236196, 44241, 624, 9, 54, "Section",ExpressionUUID->"05c71ad1-239f-4ff7-9489-4c36d6b7fe80"],
-Cell[2236823, 44252, 2042, 51, 40, "Input",ExpressionUUID->"99d45efd-dfdd-4e1c-a84a-36ea94dc4513"],
-Cell[CellGroupData[{
-Cell[2238890, 44307, 669, 10, 43, "Subsection",ExpressionUUID->"f75778f7-280b-4528-974d-5b98428b492b"],
-Cell[CellGroupData[{
-Cell[2239584, 44321, 3808, 99, 99, "Input",ExpressionUUID->"88959338-de30-4d4f-859e-cd00e47577c4"],
-Cell[2243395, 44422, 889, 15, 25, "Output",ExpressionUUID->"8ada5bec-29cd-4c38-bab2-fa6420b8b1bb"],
-Cell[2244287, 44439, 985, 18, 40, "Output",ExpressionUUID->"dc04b864-f33f-4a5b-b93e-4ecf25b65491"],
-Cell[2245275, 44459, 1340, 31, 77, "Output",ExpressionUUID->"6ee5e8cd-8378-4581-9e17-e047ca77c54f"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[2246652, 44495, 1271, 33, 38, "Input",ExpressionUUID->"a627b14d-50c3-47a0-92c5-7f199e895356"],
-Cell[2247926, 44530, 1338342, 28325, 212, "Output",ExpressionUUID->"bcb10349-7a3f-4582-8375-32e0bfa12ffe"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[3586305, 72860, 5437, 119, 209, "Input",ExpressionUUID->"f9e9e3eb-4c90-4763-9769-ea8f79cff297"],
-Cell[3591745, 72981, 298, 4, 27, "Output",ExpressionUUID->"601bb787-8469-4fe3-95e2-694233b43694"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[3592080, 72990, 12538, 340, 276, "Input",ExpressionUUID->"50a33fa4-f8a6-4cef-b287-872ca23a947e"],
-Cell[3604621, 73332, 768448, 15860, 280, "Output",ExpressionUUID->"684d2c53-b52a-4b25-98d8-9aff4cca86bb"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[4373106, 89197, 6629, 156, 209, "Input",ExpressionUUID->"f1a37b03-0fd8-4f20-8182-6f5dec0d5674"],
-Cell[4379738, 89355, 193, 3, 27, "Output",ExpressionUUID->"1d8982e8-f024-4d06-973e-830aacd4218f"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[4379968, 89363, 4902, 126, 76, "Input",ExpressionUUID->"edbcf147-902b-48ba-95c9-08847313eb80"],
-Cell[4384873, 89491, 302515, 5036, 289, "Output",ExpressionUUID->"4c952885-c75c-4d3c-8cbc-6171a2afdb12"]
-}, Open  ]]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[4687437, 94533, 603, 9, 43, "Subsection",ExpressionUUID->"d69d749d-6ec4-4266-8d66-6cab88685391"],
-Cell[CellGroupData[{
-Cell[4688065, 94546, 3666, 91, 108, "Input",ExpressionUUID->"6638836b-7fe8-43cc-b837-ba13a3796f55"],
-Cell[4691734, 94639, 1066, 21, 60, "Output",ExpressionUUID->"d6f45d7e-aec1-46f8-9308-89f98ce697a9"],
-Cell[4692803, 94662, 1047, 20, 60, "Output",ExpressionUUID->"cb3327ea-c088-4a7b-b050-1324ad567061"],
-Cell[4693853, 94684, 1085, 20, 44, "Output",ExpressionUUID->"ac8bf057-bdf4-4d04-a4e4-e711d1dc0afd"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[4694975, 94709, 1245, 32, 24, "Input",ExpressionUUID->"00cd83ef-6bcc-4de4-aff6-2b663466a469"],
-Cell[4696223, 94743, 1339013, 28336, 212, "Output",ExpressionUUID->"2395ff60-9dd7-4a98-a6be-27013064471c"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[6035273, 123084, 4849, 100, 209, "Input",ExpressionUUID->"14c9d051-8b3b-4e29-a18f-72754add98da"],
-Cell[6040125, 123186, 286, 5, 27, "Output",ExpressionUUID->"8b5acdc5-143d-4041-9c3d-80b4edd03de7"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[6040448, 123196, 12131, 334, 276, "Input",ExpressionUUID->"8c44b8f8-f540-4012-a558-2a91c08ba3ea"],
-Cell[6052582, 123532, 979256, 19707, 280, "Output",ExpressionUUID->"2e841143-364c-714e-a4f1-11767239ed70"]
-}, Open  ]]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[7031887, 143245, 648, 10, 43, "Subsection",ExpressionUUID->"d1bc7e08-e503-43bd-b4bf-f4abaa664f46"],
-Cell[CellGroupData[{
-Cell[7032560, 143259, 2108, 57, 92, "Input",ExpressionUUID->"e9fc52a6-36cb-488d-bf3c-aef05a50ef86"],
-Cell[7034671, 143318, 594, 13, 38, "Output",ExpressionUUID->"c0493a0e-6ba1-44ae-b222-e1dfa9ef99fd"],
-Cell[7035268, 143333, 759, 18, 42, "Output",ExpressionUUID->"79b6a34d-dcce-423a-91ee-df5d1733c5bf"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[7036064, 143356, 1329, 35, 24, "Input",ExpressionUUID->"67ae8855-f377-41bb-b69f-96408ee5fd4a"],
-Cell[7037396, 143393, 1333614, 28254, 212, "Output",ExpressionUUID->"6c227d38-2526-484b-82de-69b2c8c93ae8"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[8371047, 171652, 5777, 124, 226, "Input",ExpressionUUID->"d10f737d-75e5-4fe6-888c-9630dee1ea58"],
-Cell[8376827, 171778, 193, 3, 27, "Output",ExpressionUUID->"b4addbd2-71a4-8243-b6e9-b7d8690dbe8a"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[8377057, 171786, 12181, 335, 276, "Input",ExpressionUUID->"3884ad05-e5a8-4164-9fef-0edcf485008a"],
-Cell[8389241, 172123, 985444, 19804, 280, "Output",ExpressionUUID->"337f6be8-fb0a-8543-8050-ae9e5e637538"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[9374722, 191932, 6248, 135, 226, "Input",ExpressionUUID->"85964b23-b684-4d86-9084-ed751c134659"],
-Cell[9380973, 192069, 431, 7, 27, "Output",ExpressionUUID->"f9404933-7c20-1e43-948f-38ecf1ed1966"]
-}, Open  ]],
-Cell[CellGroupData[{
-Cell[9381441, 192081, 12227, 335, 276, "Input",ExpressionUUID->"89abddde-8641-4eb1-9157-e217fbf1f136"],
-Cell[9393671, 192418, 987725, 19831, 280, "Output",ExpressionUUID->"1667b054-2204-864f-8b21-22a36639c326"]
-}, Open  ]],
-Cell[10381411, 212252, 8365, 197, 209, "Input",ExpressionUUID->"7d6e7db2-fac0-4dbb-bc96-28194fb7b3cf"],
-Cell[CellGroupData[{
-Cell[10389801, 212453, 7788, 209, 143, "Input",ExpressionUUID->"f7ea3d89-a854-42a5-ada1-05cea1817076"],
-Cell[10397592, 212664, 346132, 5755, 280, "Output",ExpressionUUID->"40d0b324-289a-420b-8521-22983778a875"]
-}, Open  ]],
-Cell[10743739, 218422, 8385, 196, 209, "Input",ExpressionUUID->"60943355-c135-4a9d-ab88-05e4e8b1dad5"],
-Cell[CellGroupData[{
-Cell[10752149, 218622, 7787, 209, 143, "Input",ExpressionUUID->"0b3f2910-172c-471e-80d6-344532058582"],
-Cell[10759939, 218833, 281920, 4702, 280, "Output",ExpressionUUID->"d656b6b8-54d2-4d8e-be3f-6956b50488b5"]
-}, Open  ]]
-}, Open  ]]
-}, Open  ]]
-}
-]
-*)
-
